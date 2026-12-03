@@ -115,9 +115,13 @@ def test_scale_bar_and_mixed_sizes():
 
 
 def test_real_folder_smoke(tmp_path):
-    d = r"C:\Users\<user>\<work-onedrive>\Desktop\Image Edits"
-    if not os.path.isdir(d):
-        pytest.skip("real data not present")
+    # Opt-in check against a real 55-set acquisition: proves the filename parser and the
+    # layout planner survive a folder nobody curated for the tests. The images are not
+    # public, so point SLIDEBUILDER_REAL_FOLDER at your own folder to run this; otherwise
+    # it skips and the synthetic tests above still cover the same code paths.
+    d = os.environ.get("SLIDEBUILDER_REAL_FOLDER", "")
+    if not d or not os.path.isdir(d):
+        pytest.skip("set SLIDEBUILDER_REAL_FOLDER to a scan folder to run this test")
     scan = scan_folder(d)
     plans = plan_slides(scan.samples, preset_spec("sample_panel", scan.samples, scan.channels_present))
     assert len(scan.samples) == 55 and len(plans) == 55

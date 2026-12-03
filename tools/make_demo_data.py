@@ -39,11 +39,16 @@ for vid, sec in sets:
         save(f"Image{vid}{'_' + sec if sec else ''}_{c}_1x.tif", (p[..., None] * np.array(COL[c])).astype(np.uint8), (w, h))
     save(f"Image{vid}{'_' + sec if sec else ''}_merge_1x.tif", np.clip(merge, 0, 255).astype(np.uint8), (w, h))
 
+# Group and channel names are deliberately neutral ("Group 1", "Channel A"). The app does not
+# care what they mean, and leaving them unlabelled keeps the demo folder free of any statement
+# about which compound or which marker is being shown.
 with open(os.path.join(out, "treatments.csv"), "w", encoding="utf-8") as f:
     f.write("source_id,treatment,replicate,488,555,647,350,pixel_size_um,sex\n")
-    f.write(",Vehicle,V0,GFP,NeuN,Iba1,,0.65,M\n")
-    treats = ["Vehicle", "DrugA", "DrugB"]
+    f.write(",Group 1,G1-0,Channel A,Channel B,Channel C,,0.65,M\n")
+    treats = ["Group 1", "Group 2", "Group 3"]
     for i in range(1, 28):
         t = treats[(i - 1) % 3]
-        f.write(f"Image_{i:02d},{t},{t[0]}{(i - 1) // 3 + 1},GFP,NeuN,Iba1,,{0.65 if i % 2 else 0.325},{'M' if i % 2 else 'F'}\n")
+        rep = f"G{t[-1]}-{(i - 1) // 3 + 1}"
+        f.write(f"Image_{i:02d},{t},{rep},Channel A,Channel B,Channel C,,"
+                f"{0.65 if i % 2 else 0.325},{'M' if i % 2 else 'F'}\n")
 print("done", out)

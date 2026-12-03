@@ -13,3 +13,6 @@ demo_data_shots/
 *.tif
 *.tiff
 *.vsi
+
+# ...but the committed demo export is part of the documentation
+!docs/demo_deck.pptx

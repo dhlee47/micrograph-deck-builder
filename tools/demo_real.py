@@ -1,4 +1,10 @@
-﻿"""Live demo on the real folder: opens the real window, steps through the wizard, takes screenshots."""
+﻿"""Live demo against a real acquisition folder: opens the actual window, drives the wizard
+end to end and saves a screenshot at each step.
+
+The images used for the original screenshots are not public. Set SLIDEBUILDER_REAL_FOLDER to
+your own folder of channel TIFFs to reproduce it, or run `tools/make_demo_data.py` first and
+point this at the synthetic folder instead.
+"""
 import os, sys, time
 sys.path.insert(0, os.getcwd())
 from PySide6.QtCore import Qt
@@ -6,7 +12,7 @@ from slidebuilder.gui.app import make_app
 app = make_app()
 from slidebuilder.gui.main_window import MainWindow
 
-FOLDER = r"C:\Users\<user>\<work-onedrive>\Desktop\Image Edits"
+FOLDER = os.environ.get("SLIDEBUILDER_REAL_FOLDER") or os.path.abspath("demo_data/images")
 CSV = os.path.abspath("examples/mockup_treatments.csv")
 OUT = os.path.abspath("demo_shots"); os.makedirs(OUT, exist_ok=True)
 
