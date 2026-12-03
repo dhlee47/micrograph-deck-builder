@@ -62,11 +62,15 @@ and installs into it on first run.
 In the window: pick `demo_data/images` as the folder, `demo_data/treatments.csv` as the CSV,
 click a layout preset, then Export.
 
-> **First-run note.** The app asks you to show it how your files are named before it scans —
-> you highlight the channel (and optionally the ID and level) in an example filename and click
-> the matching button. This is by design: it means any naming convention works, not just one
-> hard-coded pattern. It also means the very first scan takes an extra ten seconds. The scheme
-> is remembered for every later folder.
+> **How it handles file naming.** The app has to know which part of a filename is the channel
+> before it can group anything. It tries the scheme that worked on your last folder, then the
+> microscope's standard export convention — and uses either only if it actually fits at least
+> half the folder. The demo data follows that convention, so it scans immediately.
+>
+> If neither fits, it asks instead of guessing: you highlight the channel (and optionally the ID
+> and level) in an example filename and click the matching button. That is the point — any
+> naming convention works, not just one hard-coded pattern — and whatever you tag is remembered
+> for every later folder.
 
 > **A note on the images in this README.** Group and channel names throughout are left
 > deliberately unlabelled — *Group 1*, *Channel A* — because what a group or a channel contains
@@ -82,10 +86,11 @@ click a layout preset, then Export.
 The app reads image sizes straight from the TIFF headers, so a folder of 219 files lists in
 about a second without decoding any pixels.
 
-Highlight the parts of one example filename and tag them **Channel**, **ID** or **Level**; the
-app builds the matching regular expression and reports how many files it understood — here
-*"Matched 219 of 219 image files into 55 sample(s)"*. That counter is the thing to watch: if
-it says 12 of 219, the scheme is wrong and nothing downstream will be right.
+Where the naming needs correcting, you highlight the parts of one example filename and tag them
+**Channel**, **ID** or **Level**; the app builds the matching regular expression and reports how
+many files it understood — here *"Matched 219 of 219 image files into 55 sample(s)"*. That
+counter is the thing to watch: if it says 12 of 219, the scheme is wrong and nothing downstream
+will be right.
 
 Everything it inferred is then shown as a table, one row per sample, with a thumbnail, the
 channels present as coloured chips, and the pixel dimensions. Note the two warnings it raised

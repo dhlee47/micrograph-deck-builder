@@ -11,7 +11,7 @@ from PySide6.QtWidgets import (QComboBox, QFileDialog, QGroupBox, QHBoxLayout, Q
 
 from ..core.naming import build_pattern
 from ..core.naming import TAGS
-from ..core.parse import IMAGE_EXTS, ScanResult, scan_folder
+from ..core.parse import DEFAULT_PATTERN, IMAGE_EXTS, ScanResult, scan_folder
 from ..core.thumbs import get_thumbnail
 from .widgets import pil_to_qimage, run_async
 
@@ -176,14 +176,30 @@ class StepFolder(QWidget):
         except OSError:
             return []
 
-    def _saved_pattern(self, names):
-        """The scheme that worked last time, if it fits at least half of this folder's images."""
-        pat = self.cfg.value("naming_pattern", "") or ""
+    @staticmethod
+    def _fits(pat, names):
+        """Does this pattern match at least half of the folder's image names?"""
+        if not pat or not names:
+            return False
         try:
             rx = re.compile(pat, re.IGNORECASE)
         except re.error:
-            return ""
-        return pat if pat and names and sum(bool(rx.match(n)) for n in names) >= 0.5 * len(names) else ""
+            return False
+        return sum(bool(rx.match(n)) for n in names) >= 0.5 * len(names)
+
+    def _initial_pattern(self, names):
+        """The naming scheme to scan this folder with before the user has tagged anything.
+
+        First choice is the scheme that worked last time; on a first run there isn't one, so we
+        fall back to the microscope's own export convention (DEFAULT_PATTERN). Either is used only
+        if it actually fits at least half the folder, so a folder named some other way still drops
+        the user into the tagging panel rather than scanning with a scheme that matches nothing.
+        """
+        saved = self.cfg.value("naming_pattern", "") or ""
+        for pat in (saved, DEFAULT_PATTERN):
+            if self._fits(pat, names):
+                return pat
+        return ""
 
     def start_scan(self, folder, on_done=None, keep_examples=False):
         self._cancel()
@@ -194,7 +210,7 @@ class StepFolder(QWidget):
         if not keep_examples:
             self._fill_examples(names)
             if not self.pattern.text().strip():
-                self.pattern.setText(self._saved_pattern(names))
+                self.pattern.setText(self._initial_pattern(names))
         pat = self.pattern.text().strip()
         self.state.pattern = pat
         if not pat:  # nothing to scan with yet: wait for the user to tag the example

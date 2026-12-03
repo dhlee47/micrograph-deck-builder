@@ -28,7 +28,6 @@ sys.path.insert(0, os.getcwd())
 
 from PySide6.QtCore import Qt  # noqa: E402
 
-from slidebuilder.core.parse import DEFAULT_PATTERN  # noqa: E402
 from slidebuilder.gui.app import make_app  # noqa: E402
 
 app = make_app()
@@ -74,11 +73,9 @@ window.show()
 state = window.state
 
 # --- Step 1: folder -----------------------------------------------------------------
-# The naming panel normally asks the user to tag an example file name the first time they
-# ever open a folder. These demo files follow the built-in convention, so we hand the app
-# its own DEFAULT_PATTERN and go straight to scanning.
+# These demo files follow the built-in export convention, so the app picks that scheme up on
+# its own and scans straight away -- the same thing a first-time user sees.
 folder_step = window.steps[0]
-folder_step.pattern.setText(DEFAULT_PATTERN)
 folder_step.start_scan(IMAGES)
 wait(lambda: state.scan is not None)
 pump(4000)  # let the thumbnail worker fill the table before we photograph it
